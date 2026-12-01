@@ -10,7 +10,7 @@ module.exports = sequelize => {
 
     Image.init({
         link: {
-            type: DataTypes.STRING,
+            type: DataTypes.TEXT,
             allowNull: false,
         }},
         {

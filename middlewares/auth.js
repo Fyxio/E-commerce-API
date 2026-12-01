@@ -3,7 +3,7 @@ const { expressjwt: jwt } = require("express-jwt");
 // JWT authentication middleware
 // Excludes signup, signin, and public product/category viewing routes from authentication
 const authenticate = jwt({ 
-    secret: 'private_key', 
+    secret: process.env.JWT_SECRET || 'private_key', 
     algorithms: ["HS256"],
     requestProperty: 'auth'
 }).unless({ 

@@ -3,10 +3,18 @@ const
     { Sequelize } = require('sequelize');
 
 // create Sequelize instance
-const sequelize = new Sequelize({
-    dialect: 'sqlite',
-    storage: 'db.sqlite'
-});
+// - Production (Render) : PostgreSQL hébergé (Neon), via la variable d'environnement DATABASE_URL
+// - Développement local : fichier SQLite, si DATABASE_URL n'est pas défini
+const sequelize = process.env.DATABASE_URL
+    ? new Sequelize(process.env.DATABASE_URL, {
+        dialect: 'postgres',
+        dialectOptions: { ssl: { require: true, rejectUnauthorized: false } },
+        logging: false
+    })
+    : new Sequelize({
+        dialect: 'sqlite',
+        storage: 'db.sqlite'
+    });
 
 const db = {};
 

@@ -1,5 +1,6 @@
 const jwt = require('jsonwebtoken');
-const PRIVATE_KEY = "private_key";
+// Clé de signature : variable d'environnement JWT_SECRET en production
+const PRIVATE_KEY = process.env.JWT_SECRET || "private_key";
 
 module.exports = {
     sign: (user) => {

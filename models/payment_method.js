@@ -15,7 +15,7 @@ module.exports = sequelize => {
                 allowNull: false,
             },
             cardNumber: {
-                type: DataTypes.NUMBER(16),
+                type: DataTypes.STRING(16),
                 allowNull: false,
             },
             expirationDate: {
@@ -23,7 +23,7 @@ module.exports = sequelize => {
                 allowNull: false,
             },
             securityCode: {
-                type: DataTypes.NUMBER(3),
+                type: DataTypes.STRING(4),
                 allowNull: false,
             },
 
