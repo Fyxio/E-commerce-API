@@ -31,8 +31,9 @@ Object.keys(db).forEach(modelName => {
     db[modelName].associate(db);
 });
 
-// sync the DB
-sequelize.sync();
+// sync the DB (une seule fois : init-db attend cette même promesse au lieu de relancer un sync en parallèle)
+db.ready = sequelize.sync();
+db.ready.catch(err => console.error('Database sync failed:', err));
 
 // expose the db object and sequelize instance
 db.sequelize = sequelize;

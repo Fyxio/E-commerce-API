@@ -6,7 +6,7 @@ async function initDatabase() {
         console.log('Starting database initialization...');
 
         // Sync database (create tables if they don't exist)
-        await db.sequelize.sync({ force: false });
+        await db.ready;
         console.log('Database synced');
 
         // Check if admin role already exists
