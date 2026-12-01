@@ -23,14 +23,21 @@ async function initDatabase() {
             where: { emailAddress: 'admin@example.com' } 
         });
         
+        // Mot de passe admin : variable d'environnement ADMIN_PASSWORD (Render), valeur par défaut en local uniquement
+        const adminPassword = process.env.ADMIN_PASSWORD || 'admin123';
+
         if (!adminUser) {
             adminUser = await db.User.create({
                 firstName: 'Admin',
                 lastName: 'User',
                 emailAddress: 'admin@example.com',
-                password: hashHelper.hashPass('admin123')
+                password: hashHelper.hashPass(adminPassword)
             });
             console.log('Admin user created');
+        } else if (process.env.ADMIN_PASSWORD) {
+            // Permet de remplacer l'ancien mot de passe public par celui de la variable d'environnement
+            await adminUser.update({ password: hashHelper.hashPass(adminPassword) });
+            console.log('Admin password updated from ADMIN_PASSWORD');
         } else {
             console.log('Admin user already exists');
         }
@@ -154,7 +161,7 @@ async function initDatabase() {
         console.log('\n✅ Database initialization completed successfully!');
         console.log('\n📋 Summary:');
         console.log('   - Admin user: admin@example.com');
-        console.log('   - Admin password: admin123');
+        console.log('   - Admin password: ' + (process.env.ADMIN_PASSWORD ? '(variable ADMIN_PASSWORD)' : 'admin123 (local uniquement)'));
         console.log(`   - Categories: ${createdCategories.length}`);
         console.log(`   - Products: ${products.length}`);
 

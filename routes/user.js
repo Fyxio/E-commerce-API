@@ -17,7 +17,7 @@ module.exports = [
     {
         url: '/api/users',
         method: 'post',
-        func: user_ctrl.create  // Public - for admin user creation
+        func: [adminMiddleware.isAdmin, user_ctrl.create]  // Admin only (les visiteurs passent par /signup)
     },
     {
         url: '/api/users/signup',

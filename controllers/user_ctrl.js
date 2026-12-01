@@ -27,24 +27,28 @@ module.exports  = {
 
     async create(req, res) {
         try {
-            const user = await db.User.create(req.body);
+            const { id, ...data } = req.body;
+            if (data.password) {
+                data.password = hashHelper.hashPass(data.password);
+            }
+            const user = await db.User.create(data);
             res.status(201).json(user);
         } catch (error) {
             res.status(500).send(error);
         }
     },
 
+    // Le contrôle "propriétaire ou admin" est fait en amont par ownershipMiddleware.checkOwnership()
     async update(req, res) {
-        if(!req.user || !req.requestedUser){
-            res.status(404).send('User not found');
-        }
-
-        if(req.user.id !== req.requestedUser.id){
-            res.status(401).send('You should not paaaass');
-
+        if (!req.requestedUser) {
+            return res.status(404).send('User not found');
         }
         try {
-            const [updated] = await db.User.update(req.body, {
+            const { id, ...data } = req.body;
+            if (data.password) {
+                data.password = hashHelper.hashPass(data.password);
+            }
+            const [updated] = await db.User.update(data, {
                 where: {
                     id: req.params.user_id
                 }
@@ -60,15 +64,11 @@ module.exports  = {
         }
     },
 
+    // Le contrôle admin est fait en amont par adminMiddleware.isAdmin
     async delete(req, res) {
         try {
-            if(!req.user || !req.requestedUser){
-                res.status(404).send('User not found');
-            }
-
-            if(req.user.id !== req.requestedUser.id){
-                res.status(401).send('You should not paaaass');
-
+            if (!req.requestedUser) {
+                return res.status(404).send('User not found');
             }
             const deleted = await db.User.destroy({
                 where: {
@@ -104,8 +104,8 @@ module.exports  = {
     },
     signup: async (req, res, next) => {
         try {
-            const user = req.body;
-            user.password = hashHelper.hashPass(user.password, 10);
+            const { id, ...user } = req.body;
+            user.password = hashHelper.hashPass(user.password);
             const newUser = await db.User.create(user);
             res.status(201).json(newUser);
         } catch (error) {
